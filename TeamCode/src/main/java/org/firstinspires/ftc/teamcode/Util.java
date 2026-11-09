@@ -81,10 +81,10 @@ public class Util {
     /*void launch (){
     * if (gamepad1.right_bumper) {
       *launcher.setVelocity(LAUNCHER_TARGET_VELOCITY);
-       *telemetry.addData("Launcher", launcher.getVelocity());
-        *}
-        *  else {
-        *   launcher.setVelocity(0);
-     } this all will most likely not work.*/
+      *telemetry.addData("Launcher", launcher.getVelocity());
+      *}
+      *  else {
+      *   launcher.setVelocity(0);
+     } this all will most likely not work.*\
 }
 
