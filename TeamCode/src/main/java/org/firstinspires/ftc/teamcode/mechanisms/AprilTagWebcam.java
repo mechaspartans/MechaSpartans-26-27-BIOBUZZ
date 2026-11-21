@@ -37,6 +37,7 @@ public class AprilTagWebcam {
                 .setDrawAxes(true)
                 .setDrawCubeProjection(true)
                 .setOutputUnits(DistanceUnit.CM, AngleUnit.DEGREES)
+                .setSuppressCalibrationWarnings(true)
                 .build();
 
         VisionPortal.Builder builder = new VisionPortal.Builder();
@@ -50,7 +51,6 @@ public class AprilTagWebcam {
 
     public void update() {
         telemetryId = aprilTagProcessor.getDetections();
-        telemetry.update();
     }
 
     public List<AprilTagDetection> getDetectedTags() {
@@ -104,6 +104,7 @@ public class AprilTagWebcam {
             telemetry.addLine(String.format("PRY %6.1f %6.1f %6.1f  (deg)", telemetryId.ftcPose.pitch, telemetryId.ftcPose.roll, telemetryId.ftcPose.yaw));
             telemetry.addLine(String.format("RBE %6.1f %6.1f %6.1f  (inch, deg, deg)", telemetryId.ftcPose.range, telemetryId.ftcPose.bearing, telemetryId.ftcPose.elevation));
         } else {
+            telemetry.addLine("Nothing" + wantedName);
             return;
         }
     }

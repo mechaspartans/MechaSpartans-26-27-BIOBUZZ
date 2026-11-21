@@ -105,8 +105,8 @@ public class BioBuzzStarterbotTeleopMecanum extends OpMode {
          */
         leftFrontDrive = hardwareMap.get(DcMotor.class, "fL");
         rightFrontDrive = hardwareMap.get(DcMotor.class, "fR");
-        leftBackDrive = hardwareMap.get(DcMotor.class, "rL");
-        rightBackDrive = hardwareMap.get(DcMotor.class, "rr");
+        leftBackDrive = hardwareMap.get(DcMotor.class, "bL");
+        rightBackDrive = hardwareMap.get(DcMotor.class, "bR");
         intake = hardwareMap.get(DcMotor.class, "intake");
         launcher = hardwareMap.get(DcMotorEx.class, "launcher");
         windmillServo = hardwareMap.get(CRServo.class, "windmillServo");

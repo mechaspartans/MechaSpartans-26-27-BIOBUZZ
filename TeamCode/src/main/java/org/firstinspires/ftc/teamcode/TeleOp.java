@@ -1,6 +1,10 @@
 package org.firstinspires.ftc.teamcode;
 
+import android.sax.StartElementListener;
+
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 @com.qualcomm.robotcore.eventloop.opmode.TeleOp
 public class TeleOp extends OpMode {
@@ -8,19 +12,30 @@ public class TeleOp extends OpMode {
 
     public Util util;
 
+    public String wantedCluster = "";
+
+    public String team = "";
+
 
     // This is called when you press the "init" button on the driver's hub
     @Override
     public void init() {
         util = new Util();
-        util.init(hardwareMap);
+        util.init(hardwareMap, telemetry);
     }
 
     // This is originally called when the "init" button is pressed on the
     // driver's hub and repeated
     @Override
     public void init_loop() {
-        telemetry.addData("limelight status", util.limelightStatus());
+        util.webcam.update();
+        //telemetry.addData("limelight status", util.limelightStatus());
+        if (gamepad1.dpad_up) {
+            team = "RED";
+        } else if (gamepad1.dpad_down) {
+            team = "BLUE";
+        }
+        telemetry.addData("current chosen team", team);
         telemetry.update();
     }
 
@@ -42,7 +57,19 @@ public class TeleOp extends OpMode {
         } else {
             x2 = 0;
         }
+        if (gamepad1.dpad_up && team == "BLUE") {
+            wantedCluster = "BLUE AUDIENCE";
+        } else if (gamepad1.dpad_down && team == "BLUE") {
+            wantedCluster = "BLUE SCORING";
+        } else if (gamepad1.dpad_up && team == "RED") {
+            wantedCluster = "RED AUDIENCE";
+        } else if (gamepad1.dpad_down && team == "RED") {
+            wantedCluster = "RED SCORING";
+        }
         util.drive(y1, x1, x2);
+        telemetry.addData("current wanted cluster", wantedCluster);
+        util.webcam.update();
+        util.webcam.displayDetectionTelemetry(wantedCluster, 0);
         telemetry.update();
         // Harrison - Went in and fixed the formatting
         // of the code and removed original setPower's 9/28/26
