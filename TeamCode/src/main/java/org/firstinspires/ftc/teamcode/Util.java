@@ -55,7 +55,7 @@ public class Util {
     // Takes 3 inputs that sets the speed for each of the
     // wheels to drive forward, strafe, and turn.
     public void drive(double forward, double strafe, double turn) {
-        double fR = forward - strafe - turn;
+        double fR = -forward + strafe + turn;
         double bR = -forward - strafe + turn;
         double fL = -forward + strafe - turn;
         double bL = -forward - strafe - turn;
