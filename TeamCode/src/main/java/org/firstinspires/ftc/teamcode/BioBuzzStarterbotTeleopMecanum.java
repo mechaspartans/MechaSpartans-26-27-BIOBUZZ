@@ -75,8 +75,8 @@ public class BioBuzzStarterbotTeleopMecanum extends OpMode {
      * in the launch() function to only run the windmill servo when the motor is spinning fast
      * enough to make a successful throw.
      */
-    public final int LAUNCHER_TARGET_VELOCITY = 1550; //was 1250 at 2678 RPM
-    public final int LAUNCHER_MIN_VELOCITY = 1500; //was 1200 at 2571 RPM
+    public final int LAUNCHER_TARGET_VELOCITY = 1250; //was 1250 at 2678 RPM
+    public final int LAUNCHER_MIN_VELOCITY = 1200; //was 1200 at 2571 RPM
 
 
     /*
@@ -121,9 +121,9 @@ public class BioBuzzStarterbotTeleopMecanum extends OpMode {
          * Reduction or 90 Deg drives may require direction flips
          */
         leftFrontDrive.setDirection(DcMotor.Direction.FORWARD);
-        rightFrontDrive.setDirection(DcMotor.Direction.REVERSE);
+        rightFrontDrive.setDirection(DcMotor.Direction.FORWARD);
         leftBackDrive.setDirection(DcMotor.Direction.FORWARD);
-        rightBackDrive.setDirection(DcMotor.Direction.FORWARD);
+        rightBackDrive.setDirection(DcMotor.Direction.REVERSE);
 
         /*
          * Setting zeroPowerBehavior to BRAKE enables a "brake mode". This causes the motor to
@@ -151,7 +151,7 @@ public class BioBuzzStarterbotTeleopMecanum extends OpMode {
         /*
          * set Feeders to an initial value to initialize the servo controller
          */
-        leftIntakeServo.setPower(1);
+        leftIntakeServo.setPower((-1));
         rightIntakeServo.setPower(1);
         windmillServo.setPower(0);
 
@@ -159,7 +159,7 @@ public class BioBuzzStarterbotTeleopMecanum extends OpMode {
          * Much like our drivetrain motors, we set the right intake servo to reverse so that both
          * servos work to pull elements into the intake.
          */
-        rightIntakeServo.setDirection(DcMotorSimple.Direction.REVERSE);
+        rightIntakeServo.setDirection(DcMotorSimple.Direction.FORWARD);
         windmillServo.setDirection(DcMotorSimple.Direction.REVERSE);
 
         /*
@@ -246,9 +246,9 @@ public class BioBuzzStarterbotTeleopMecanum extends OpMode {
     }
 
     void mecanumDrive(double forward, double strafe, double rotate) {
-        leftFrontPower = -forward - strafe - rotate;
+        leftFrontPower = -forward + strafe - rotate;
         rightFrontPower = forward - strafe - rotate;
-        leftBackPower = -forward + strafe - rotate;
+        leftBackPower = -forward - strafe - rotate;
         rightBackPower = forward + strafe - rotate;
 
         double max = Math.max(Math.abs(leftFrontPower), Math.abs(rightFrontPower));

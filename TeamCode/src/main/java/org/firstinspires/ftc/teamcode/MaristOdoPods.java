@@ -168,7 +168,7 @@ public class MaristOdoPods extends LinearOpMode {
             // Compute Differences
             double xError = xPos - xTarget;
             double yError = yPos - yTarget;
-            double yawError = thetaPos - thetaTarget;
+            double yawError = AngleUnit.normalizeDegrees(thetaPos - thetaTarget);
 
             drive = Range.clip(xError*SPEED_GAIN, -MAX_AUTO_SPEED, MAX_AUTO_SPEED);
             turn = Range.clip(yawError*TURN_GAIN, -MAX_AUTO_TURN, MAX_AUTO_TURN);
@@ -180,13 +180,17 @@ public class MaristOdoPods extends LinearOpMode {
             telemetry.addData("Heading Scalar", odo.getYawScalar());
             telemetry.addData("Device Status", odo.getDeviceStatus());
             telemetry.addData("Device Heading", odo.getHeading(AngleUnit.DEGREES));
-            telemetry.update();
+            telemetry.addData("Drive", drive);
+            telemetry.addData("Turn", turn);
+            telemetry.addData("Strafe", strafe);
 
-            robot.driveFieldCentric(strafe, drive, turn, thetaPos);
+            robot.driveFieldCentric(strafe, drive, turn, thetaPos, telemetry);
+
+            telemetry.update();
 
         }
 
-        robot.driveFieldCentric(0, 0, 0, 0);
+        robot.driveFieldCentric(0, 0, 0, 0, telemetry);
 
     }
 

@@ -123,11 +123,11 @@ public class Util {
         return limelight.isConnected();
     }
 
-    public void driveFieldCentric(double gamepadXPow, double gamepadYPow, double gamepadRotPow, double robotHeading){
+    public void driveFieldCentric(double gamepadXPow, double gamepadYPow, double gamepadRotPow, double robotHeading, Telemetry telemetry){
 
         double gamepadTheta = Math.atan2(gamepadYPow, gamepadXPow) - Math.PI/2;
         double velocity = Math.sqrt(Math.pow(gamepadXPow, 2) + Math.pow(gamepadYPow, 2));
-        double diffTheta = gamepadTheta + Math.toRadians(robotHeading);
+        double diffTheta = gamepadTheta - Math.toRadians(robotHeading); //tg
         double rotpow = gamepadRotPow;
 
         double v1 = velocity * Math.sin(diffTheta + Math.PI/4) - rotpow; // leftfront
@@ -135,21 +135,15 @@ public class Util {
         double v3 = velocity * Math.cos(diffTheta + Math.PI/4) - rotpow; // leftrear
         double v4 = velocity * Math.sin(diffTheta + Math.PI/4) + rotpow; // rightrear
 
-        if (gamepadXPow > 0.3) {
-            frontRight.setDirection(DcMotorSimple.Direction.FORWARD);
-            backRight.setDirection(DcMotorSimple.Direction.REVERSE);
-        } else if (gamepadXPow < -0.3) {
-            frontRight.setDirection(DcMotorSimple.Direction.FORWARD);
-            backRight.setDirection(DcMotorSimple.Direction.REVERSE);
-        } else {
-            frontRight.setDirection(DcMotorSimple.Direction.REVERSE);
-            backRight.setDirection(DcMotorSimple.Direction.FORWARD);
-        }
-
         frontLeft.setPower(v1);
         backLeft.setPower(v3);
         frontRight.setPower(v2);
         backRight.setPower(v4);
+
+        telemetry.addData("v1", v1);
+        telemetry.addData("v2", v2);
+        telemetry.addData("v3", v3);
+        telemetry.addData("v4", v4);
 
     }
 

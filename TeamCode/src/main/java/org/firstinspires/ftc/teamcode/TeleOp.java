@@ -3,6 +3,9 @@ package org.firstinspires.ftc.teamcode;
 import android.sax.StartElementListener;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.robotcore.hardware.CRServo;
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
@@ -15,7 +18,11 @@ public class TeleOp extends OpMode {
     public String wantedCluster = "";
 
     public String team = "";
-
+    private DcMotorEx launcher = null;
+    private DcMotor intake = null;
+    private CRServo leftIntakeServo = null;
+    private CRServo rightIntakeServo = null;
+    private CRServo windmillServo = null;
 
     // This is called when you press the "init" button on the driver's hub
     @Override
