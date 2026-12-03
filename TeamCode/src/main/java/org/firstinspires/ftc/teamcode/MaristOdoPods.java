@@ -102,24 +102,64 @@ public class MaristOdoPods extends LinearOpMode {
         resetRuntime();
 
         // Navigate to Points on the Field
-        Pose2D targetPos1 = new Pose2D(DistanceUnit.MM, 300, 0, AngleUnit.DEGREES, 0);
+        Pose2D targetPos1 = new Pose2D(DistanceUnit.MM, 1000, 0, AngleUnit.DEGREES, 0);
         Pose2D targetPos2 = new Pose2D(DistanceUnit.MM, 0, 0, AngleUnit.DEGREES, 0);
-        Pose2D targetPos3 = new Pose2D(DistanceUnit.MM, 0, 300, AngleUnit.DEGREES, 0);
+        Pose2D targetPos3 = new Pose2D(DistanceUnit.MM, 0, 1000, AngleUnit.DEGREES, 0);
         Pose2D targetPos4 = new Pose2D(DistanceUnit.MM, 0, 0, AngleUnit.DEGREES, 0);
-        Pose2D targetPos5 = new Pose2D(DistanceUnit.MM, 0, 0, AngleUnit.DEGREES, 90);
+        Pose2D targetPos5 = new Pose2D(DistanceUnit.MM, 0, 0, AngleUnit.DEGREES, 180);
         Pose2D targetPos6 = new Pose2D(DistanceUnit.MM, 0, 0, AngleUnit.DEGREES, 0);
 
+        Pose2D startPos = new Pose2D(DistanceUnit.INCH, 0, 0, AngleUnit.DEGREES, 0);
+        Pose2D shootPos1 = new Pose2D(DistanceUnit.INCH, 40, 0, AngleUnit.DEGREES, 0);
+        Pose2D shootPos2 = new Pose2D(DistanceUnit.INCH, 40, 0, AngleUnit.DEGREES, 90);
+        Pose2D shootPos3 = new Pose2D(DistanceUnit.INCH, 56.5, 0, AngleUnit.DEGREES, 90);
+        Pose2D shootPos4 = new Pose2D(DistanceUnit.INCH, 56.5, 10, AngleUnit.DEGREES, 90);
+
+        telemetry.addData("startPos", "");
+        telemetry.update();
+        delay(1);
+        goToPose(startPos, 5);
+        telemetry.addData("shootPos1", "");
+        telemetry.update();
+        delay(1);
+        goToPose(shootPos1, 5);
+        telemetry.addData("shootPos2", "");
+        telemetry.update();
+        delay(1);
+        goToPose(shootPos2, 5);
+        telemetry.addData("shootPos3", "");
+        telemetry.update();
+        delay(1);
+        goToPose(shootPos3, 5);
+        telemetry.addData("shootPos4", "");
+        telemetry.update();
+        delay(1);
+        goToPose(shootPos4, 5);
+
+        /*telemetry.addData("targetPos1", "");
+        telemetry.update();
+        delay(1);
         goToPose(targetPos1, 5);
+        telemetry.addData("targetPos2", "");
+        telemetry.update();
         delay(1);
         goToPose(targetPos2, 5);
+        telemetry.addData("targetPos3", "");
+        telemetry.update();
         delay(1);
         goToPose(targetPos3, 5);
+        telemetry.addData("targetPos4", "");
+        telemetry.update();
         delay(1);
         goToPose(targetPos4, 5);
+        telemetry.addData("targetPos5", "");
+        telemetry.update();
         delay(1);
         goToPose(targetPos5, 5);
+        telemetry.addData("targetPos6", "");
+        telemetry.update();
         delay(1);
-        goToPose(targetPos6, 5);
+        goToPose(targetPos6, 5);*/
 
 
         // Autonomous Finished

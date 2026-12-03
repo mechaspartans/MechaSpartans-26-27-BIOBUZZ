@@ -127,7 +127,7 @@ public class Util {
 
         double gamepadTheta = Math.atan2(gamepadYPow, gamepadXPow) - Math.PI/2;
         double velocity = Math.sqrt(Math.pow(gamepadXPow, 2) + Math.pow(gamepadYPow, 2));
-        double diffTheta = gamepadTheta - Math.toRadians(robotHeading); //tg
+        double diffTheta = gamepadTheta + Math.toRadians(robotHeading); //tg
         double rotpow = gamepadRotPow;
 
         double v1 = velocity * Math.sin(diffTheta + Math.PI/4) - rotpow; // leftfront
@@ -137,8 +137,8 @@ public class Util {
 
         frontLeft.setPower(v1);
         backLeft.setPower(v3);
-        frontRight.setPower(v2);
-        backRight.setPower(v4);
+        frontRight.setPower(v4);
+        backRight.setPower(v2);
 
         telemetry.addData("v1", v1);
         telemetry.addData("v2", v2);
