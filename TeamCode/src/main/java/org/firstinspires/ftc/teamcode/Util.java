@@ -9,6 +9,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
@@ -40,6 +41,8 @@ public class Util {
     public double turn = 0;
     public double strafe = 0;
 
+    public ElapsedTime runtime = new ElapsedTime();
+
     final double DESIRED_DISTANCE = 10.0;
     final double SPEED_GAIN = 0.015;
     final double STRAFE_GAIN = 0.015;
@@ -64,6 +67,21 @@ public class Util {
         backRight.setPower(bR);
         frontLeft.setPower(fL);
         backLeft.setPower(bL);
+    }
+
+    public void launch(double velocity, Telemetry telemetry) {
+        launcher.setVelocity(velocity);
+        telemetry.addData("Launcher", launcher.getVelocity());
+    }
+
+    public void intake(double power) {
+        intake.setPower(power);
+        leftIntakeServo.setPower(power);
+        rightIntakeServo.setPower(power);
+    }
+
+    public void windmill(double power) {
+        windmillServo.setPower(power);
     }
 
 
@@ -101,10 +119,9 @@ public class Util {
     }
 
     public void initCamera(Telemetry telemetry) {
-        /*limelight = hwMap.get(Limelight3A.class, "limelight");
+        limelight = hwMap.get(Limelight3A.class, "limelight");
         limelight.start();
-        // 0 = april, 1 = blue, 2 = red, 3 = yellow
-        limelight.pipelineSwitch(0);*/
+        limelight.pipelineSwitch(0);
         webcam = new AprilTagWebcam();
         webcam.init(hwMap, telemetry);
     }
@@ -113,14 +130,17 @@ public class Util {
         pinpoint = hwMap.get(GoBildaPinpointDriver.class, "pinpoint");
         pinpoint.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
         pinpoint.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.FORWARD, GoBildaPinpointDriver.EncoderDirection.FORWARD);
+        pinpoint.setOffsets(8, 6.5, DistanceUnit.INCH);
 
         pinpoint.resetPosAndIMU();
-        Pose2D startingPosition = new Pose2D(DistanceUnit.MM, -923.925, 1601.47, AngleUnit.DEGREES, 0);
-        pinpoint.setPosition(startingPosition);
     }
 
-    public boolean limelightStatus() {
-        return limelight.isConnected();
+    public void delay(double t, Boolean opModeActive) { // Imitates the Arduino delay function
+        runtime.reset();
+        while (opModeActive && (runtime.seconds() < t)) {
+            //telemetry.addData("Path", "Leg 1: %2.5f S Elapsed", runtime.seconds());
+            //telemetry.update();
+        }
     }
 
     public void driveFieldCentric(double gamepadXPow, double gamepadYPow, double gamepadRotPow, double robotHeading, Telemetry telemetry){
@@ -135,10 +155,10 @@ public class Util {
         double v3 = velocity * Math.cos(diffTheta + Math.PI/4) - rotpow; // leftrear
         double v4 = velocity * Math.sin(diffTheta + Math.PI/4) + rotpow; // rightrear
 
-        frontLeft.setPower(v1);
-        backLeft.setPower(v3);
-        frontRight.setPower(v4);
-        backRight.setPower(v2);
+        frontLeft.setPower(v3);
+        backLeft.setPower(v1);
+        frontRight.setPower(v2);
+        backRight.setPower(v4);
 
         telemetry.addData("v1", v1);
         telemetry.addData("v2", v2);
@@ -147,43 +167,56 @@ public class Util {
 
     }
 
-    public void goToPose(Pose2D targetPos, double threshold, Telemetry telemetry) {
-        pinpoint.update();
+    public void goToPose(Pose2D targetPos, double threshold, Telemetry telemetry, Boolean opModeActive) {
 
+        // Current Data
         Pose2D currentPos = pinpoint.getPosition();
-        double xPos = currentPos.getX(DistanceUnit.MM);
-        double yPos = currentPos.getY(DistanceUnit.MM);
-        double thetaPos = currentPos.getHeading(AngleUnit.DEGREES);
+        double xPos;
+        double yPos;
+        double thetaPos;
 
         // Target Data
         double xTarget = targetPos.getX(DistanceUnit.MM);
         double yTarget = targetPos.getY(DistanceUnit.MM);
         double thetaTarget = targetPos.getHeading(AngleUnit.DEGREES);
 
-        drive = 0;
-        strafe = 0;
-        turn = 0;
+        double drive = 0;
+        double strafe = 0;
+        double turn = 0;
 
-        while (getPoseDistance(currentPos, targetPos) > threshold) {
+        while(opModeActive && getPoseDistance(currentPos, targetPos) > threshold) {
+            pinpoint.update();
+
+            currentPos = pinpoint.getPosition();
+            xPos = currentPos.getX(DistanceUnit.MM);
+            yPos = currentPos.getY(DistanceUnit.MM);
+            thetaPos = currentPos.getHeading(AngleUnit.DEGREES);
+
             // Compute Differences
             double xError = xPos - xTarget;
             double yError = yPos - yTarget;
-            double yawError = thetaPos - thetaTarget;
+            double yawError = AngleUnit.normalizeDegrees(thetaPos - thetaTarget);
 
-            drive = Range.clip(xError * SPEED_GAIN, -MAX_AUTO_SPEED, MAX_AUTO_SPEED);
-            strafe = Range.clip(yError * STRAFE_GAIN, -MAX_AUTO_STRAFE, MAX_AUTO_STRAFE);
-            turn = Range.clip(yawError * TURN_GAIN, -MAX_AUTO_TURN, MAX_AUTO_TURN);
-
-            drive(drive, strafe, turn);
+            drive = Range.clip(xError*SPEED_GAIN, -MAX_AUTO_SPEED, MAX_AUTO_SPEED);
+            turn = Range.clip(yawError*TURN_GAIN, -MAX_AUTO_TURN, MAX_AUTO_TURN);
+            strafe = Range.clip(yError*STRAFE_GAIN, -MAX_AUTO_STRAFE, MAX_AUTO_STRAFE);
 
             pinpointTelemetry(telemetry);
+            telemetry.addData("Drive", drive);
+            telemetry.addData("Turn", turn);
+            telemetry.addData("Strafe", strafe);
+
+            driveFieldCentric(strafe, drive, turn, thetaPos, telemetry);
+
+            telemetry.update();
+
         }
 
-        drive(0, 0, 0);
+        driveFieldCentric(0, 0, 0, 0, telemetry);
 
     }
 
-    private double getPoseDistance(Pose2D pos1, Pose2D pos2) {
+    public double getPoseDistance(Pose2D pos1, Pose2D pos2) {
         double x1 = pos1.getX(DistanceUnit.MM);
         double y1 = pos1.getY(DistanceUnit.MM);
         double theta1 = pos1.getHeading(AngleUnit.DEGREES);
@@ -201,12 +234,12 @@ public class Util {
 
     public void pinpointTelemetry(Telemetry telemetry) {
 
-        telemetry.addData("Position", pinpoint.getPosition());
-        telemetry.addData("X offset", pinpoint.getXOffset(DistanceUnit.MM));
-        telemetry.addData("Y offset", pinpoint.getYOffset(DistanceUnit.MM));
+        telemetry.addData("X offset", pinpoint.getPosition().getX(DistanceUnit.INCH));
+        telemetry.addData("Y offset", pinpoint.getPosition().getY(DistanceUnit.INCH));
         telemetry.addData("Device Version Number:", pinpoint.getDeviceVersion());
         telemetry.addData("Heading Scalar", pinpoint.getYawScalar());
-        telemetry.update();
+        telemetry.addData("Device Status", pinpoint.getDeviceStatus());
+        telemetry.addData("Device Heading", pinpoint.getHeading(AngleUnit.DEGREES));
 
     }
 

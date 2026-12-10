@@ -18,11 +18,6 @@ public class TeleOp extends OpMode {
     public String wantedCluster = "";
 
     public String team = "";
-    private DcMotorEx launcher = null;
-    private DcMotor intake = null;
-    private CRServo leftIntakeServo = null;
-    private CRServo rightIntakeServo = null;
-    private CRServo windmillServo = null;
 
     // This is called when you press the "init" button on the driver's hub
     @Override

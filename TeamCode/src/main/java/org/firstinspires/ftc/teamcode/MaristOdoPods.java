@@ -38,6 +38,7 @@ public class MaristOdoPods extends LinearOpMode {
     final double MAX_AUTO_SPEED = 0.5;
     final double MAX_AUTO_STRAFE = 0.5;
     final double MAX_AUTO_TURN = 0.5;
+    final double COMMON_THRESHOLD = 25;
 
 
     @Override
@@ -48,7 +49,7 @@ public class MaristOdoPods extends LinearOpMode {
          * The init() method of the hardware class does all the work here
          */
         robot.init(hardwareMap, telemetry);
-        odo = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
+        odo = robot.pinpoint;
 
         /*
         Set the odometry pod positions relative to the point that the odometry computer tracks around.
@@ -75,7 +76,7 @@ public class MaristOdoPods extends LinearOpMode {
         increase when you move the robot forward. And the Y (strafe) pod should increase when
         you move the robot to the left.
          */
-        odo.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.FORWARD, GoBildaPinpointDriver.EncoderDirection.REVERSED);
+        odo.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.FORWARD, GoBildaPinpointDriver.EncoderDirection.FORWARD);
 
         /*
         Before running the robot, recalibrate the IMU. This needs to happen when the robot is stationary
@@ -108,33 +109,41 @@ public class MaristOdoPods extends LinearOpMode {
         Pose2D targetPos4 = new Pose2D(DistanceUnit.MM, 0, 0, AngleUnit.DEGREES, 0);
         Pose2D targetPos5 = new Pose2D(DistanceUnit.MM, 0, 0, AngleUnit.DEGREES, 180);
         Pose2D targetPos6 = new Pose2D(DistanceUnit.MM, 0, 0, AngleUnit.DEGREES, 0);
-
+        // this works when placed next to flower on left hand side
+        // don't know why the turning was messing it up
         Pose2D startPos = new Pose2D(DistanceUnit.INCH, 0, 0, AngleUnit.DEGREES, 0);
-        Pose2D shootPos1 = new Pose2D(DistanceUnit.INCH, 40, 0, AngleUnit.DEGREES, 0);
-        Pose2D shootPos2 = new Pose2D(DistanceUnit.INCH, 40, 0, AngleUnit.DEGREES, 90);
-        Pose2D shootPos3 = new Pose2D(DistanceUnit.INCH, 56.5, 0, AngleUnit.DEGREES, 90);
-        Pose2D shootPos4 = new Pose2D(DistanceUnit.INCH, 56.5, 10, AngleUnit.DEGREES, 90);
-
+        Pose2D shootPos1 = new Pose2D(DistanceUnit.INCH, 50, 0, AngleUnit.DEGREES, -90);
+        Pose2D shootPos2 = new Pose2D(DistanceUnit.INCH, 50,-20, AngleUnit.DEGREES, -87);
+        Pose2D endPos1 = new Pose2D(DistanceUnit.INCH, -16, 0, AngleUnit.DEGREES, 0);
+        Pose2D endPos2 = new Pose2D(DistanceUnit.INCH, -16, 50, AngleUnit.DEGREES, 0);
+        Pose2D endPos3 = new Pose2D(DistanceUnit.INCH, 20, -25, AngleUnit.DEGREES, 0);
         telemetry.addData("startPos", "");
         telemetry.update();
-        delay(1);
-        goToPose(startPos, 5);
+        delay(8);
+        /*goToPose(startPos, COMMON_THRESHOLD);
         telemetry.addData("shootPos1", "");
         telemetry.update();
-        delay(1);
-        goToPose(shootPos1, 5);
+        delay(0.5);
+        goToPose(shootPos1, COMMON_THRESHOLD);
         telemetry.addData("shootPos2", "");
         telemetry.update();
-        delay(1);
-        goToPose(shootPos2, 5);
-        telemetry.addData("shootPos3", "");
-        telemetry.update();
-        delay(1);
-        goToPose(shootPos3, 5);
-        telemetry.addData("shootPos4", "");
-        telemetry.update();
-        delay(1);
-        goToPose(shootPos4, 5);
+        delay(0.5);
+        goToPose(shootPos2, COMMON_THRESHOLD);
+        delay(0.5);*/
+        robot.intake(0.5);
+        robot.launch(1300, telemetry);
+        delay(3);
+        robot.windmill(1);
+        delay(7);
+        robot.intake(0);
+        robot.launch(0, telemetry);
+        robot.windmill(0);
+        delay(0.5);
+        goToPose(endPos1, COMMON_THRESHOLD);
+        delay(0.5);
+        goToPose(endPos2, COMMON_THRESHOLD);
+        delay(0.5);
+        //goToPose(endPos3, COMMON_THRESHOLD);
 
         /*telemetry.addData("targetPos1", "");
         telemetry.update();
@@ -214,8 +223,8 @@ public class MaristOdoPods extends LinearOpMode {
             turn = Range.clip(yawError*TURN_GAIN, -MAX_AUTO_TURN, MAX_AUTO_TURN);
             strafe = Range.clip(yError*STRAFE_GAIN, -MAX_AUTO_STRAFE, MAX_AUTO_STRAFE);
 
-            telemetry.addData("X offset", odo.getPosition().getX(DistanceUnit.MM));
-            telemetry.addData("Y offset", odo.getPosition().getY(DistanceUnit.MM));
+            telemetry.addData("X offset", odo.getPosition().getX(DistanceUnit.INCH));
+            telemetry.addData("Y offset", odo.getPosition().getY(DistanceUnit.INCH));
             telemetry.addData("Device Version Number:", odo.getDeviceVersion());
             telemetry.addData("Heading Scalar", odo.getYawScalar());
             telemetry.addData("Device Status", odo.getDeviceStatus());

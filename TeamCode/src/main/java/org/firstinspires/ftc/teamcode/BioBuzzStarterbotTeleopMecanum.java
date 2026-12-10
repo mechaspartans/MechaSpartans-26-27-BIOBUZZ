@@ -62,7 +62,8 @@ public class BioBuzzStarterbotTeleopMecanum extends OpMode {
     private DcMotor intake = null;
     private CRServo leftIntakeServo = null;
     private CRServo rightIntakeServo = null;
-    private CRServo windmillServo = null;
+    private CRServo rightWindmillServo = null;
+    private CRServo leftWindmillServo = null;
 
     private VariableElement utility = null;
     /*
@@ -109,7 +110,8 @@ public class BioBuzzStarterbotTeleopMecanum extends OpMode {
         rightBackDrive = hardwareMap.get(DcMotor.class, "bR");
         intake = hardwareMap.get(DcMotor.class, "intake");
         launcher = hardwareMap.get(DcMotorEx.class, "launcher");
-        windmillServo = hardwareMap.get(CRServo.class, "windmillServo");
+        rightWindmillServo = hardwareMap.get(CRServo.class, "rightWindmillServo");
+        leftWindmillServo = hardwareMap.get(CRServo.class, "leftWindmillServo");
         leftIntakeServo = hardwareMap.get(CRServo.class, "left_intake_servo");
         rightIntakeServo = hardwareMap.get(CRServo.class, "right_intake_servo");
 
@@ -153,14 +155,16 @@ public class BioBuzzStarterbotTeleopMecanum extends OpMode {
          */
         leftIntakeServo.setPower((-1));
         rightIntakeServo.setPower(1);
-        windmillServo.setPower(0);
+        rightWindmillServo.setPower(0);
+        leftWindmillServo.setPower(0);
 
         /*
          * Much like our drivetrain motors, we set the right intake servo to reverse so that both
          * servos work to pull elements into the intake.
          */
         rightIntakeServo.setDirection(DcMotorSimple.Direction.FORWARD);
-        windmillServo.setDirection(DcMotorSimple.Direction.REVERSE);
+        rightWindmillServo.setDirection(DcMotorSimple.Direction.REVERSE);
+        leftWindmillServo.setDirection(DcMotorSimple.Direction.REVERSE);
 
         /*
          * Tell the driver that initialization is complete.
@@ -295,11 +299,14 @@ public class BioBuzzStarterbotTeleopMecanum extends OpMode {
          * inside the hopper.
          */
         if (gamepad1.right_bumper && launcher.getVelocity() > LAUNCHER_MIN_VELOCITY) {
-            windmillServo.setPower(0);
-            windmillServo.setPower(-1);
+            rightWindmillServo.setPower(0);
+            leftWindmillServo.setPower(0);
+            rightWindmillServo.setPower(-1);
+            leftWindmillServo.setPower(1);
             intakePower += 0.5;
         } else {
-            windmillServo.setPower(0);
+            rightWindmillServo.setPower(0);
+            leftWindmillServo.setPower(0);
         }
     }
 }
