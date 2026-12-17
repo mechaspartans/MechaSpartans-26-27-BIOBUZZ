@@ -10,13 +10,9 @@ import com.qualcomm.robotcore.util.Range;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
-import org.firstinspires.ftc.robotcore.external.navigation.UnnormalizedAngleUnit;
 
 
-import java.util.Locale;
-
-
-@Autonomous(name="Auto_Test_2026_ODO")
+@Autonomous(name = "Autonomous", group = "cheese")
 //@Disabled
 public class MaristOdoPods extends LinearOpMode {
 
@@ -28,10 +24,10 @@ public class MaristOdoPods extends LinearOpMode {
     GoBildaPinpointDriver odo;
     double oldTime = 0;
 
-    // Gains for PID
+    // Gains for P
     final double DESIRED_DISTANCE = 10.0;
     final double SPEED_GAIN = 0.015;
-    final double STRAFE_GAIN = 0.015;
+    final double STRAFE_GAIN = 0.05;
     final double TURN_GAIN = 0.05;
 
     // Max Speeds
@@ -59,7 +55,7 @@ public class MaristOdoPods extends LinearOpMode {
         the tracking point the Y (strafe) odometry pod is. forward of center is a positive number,
         backwards is a negative number.
          */
-        odo.setOffsets(-180.0, 30.0, DistanceUnit.MM); //these are tuned for 3110-0002-0001 Product Insight #1
+        odo.setOffsets(-155.0, -165.0, DistanceUnit.MM); //these are tuned for 3110-0002-0001 Product Insight #1
 
         /*
         Set the kind of pods used by your robot. If you're using goBILDA odometry pods, select either
@@ -103,73 +99,23 @@ public class MaristOdoPods extends LinearOpMode {
         resetRuntime();
 
         // Navigate to Points on the Field
-        Pose2D targetPos1 = new Pose2D(DistanceUnit.MM, 1000, 0, AngleUnit.DEGREES, 0);
-        Pose2D targetPos2 = new Pose2D(DistanceUnit.MM, 0, 0, AngleUnit.DEGREES, 0);
-        Pose2D targetPos3 = new Pose2D(DistanceUnit.MM, 0, 1000, AngleUnit.DEGREES, 0);
-        Pose2D targetPos4 = new Pose2D(DistanceUnit.MM, 0, 0, AngleUnit.DEGREES, 0);
-        Pose2D targetPos5 = new Pose2D(DistanceUnit.MM, 0, 0, AngleUnit.DEGREES, 180);
-        Pose2D targetPos6 = new Pose2D(DistanceUnit.MM, 0, 0, AngleUnit.DEGREES, 0);
-        // this works when placed next to flower on left hand side
-        // don't know why the turning was messing it up
-        Pose2D startPos = new Pose2D(DistanceUnit.INCH, 0, 0, AngleUnit.DEGREES, 0);
-        Pose2D shootPos1 = new Pose2D(DistanceUnit.INCH, 50, 0, AngleUnit.DEGREES, -90);
-        Pose2D shootPos2 = new Pose2D(DistanceUnit.INCH, 50,-20, AngleUnit.DEGREES, -87);
-        Pose2D endPos1 = new Pose2D(DistanceUnit.INCH, -16, 0, AngleUnit.DEGREES, 0);
-        Pose2D endPos2 = new Pose2D(DistanceUnit.INCH, -16, 50, AngleUnit.DEGREES, 0);
-        Pose2D endPos3 = new Pose2D(DistanceUnit.INCH, 20, -25, AngleUnit.DEGREES, 0);
+        Pose2D tipAndGoPos1 = new Pose2D(DistanceUnit.INCH, -16, 0, AngleUnit.DEGREES, 0);
+        Pose2D tipAndGoPos2 = new Pose2D(DistanceUnit.INCH, -16, 50, AngleUnit.DEGREES, 0);
         telemetry.addData("startPos", "");
         telemetry.update();
-        delay(8);
-        /*goToPose(startPos, COMMON_THRESHOLD);
-        telemetry.addData("shootPos1", "");
-        telemetry.update();
-        delay(0.5);
-        goToPose(shootPos1, COMMON_THRESHOLD);
-        telemetry.addData("shootPos2", "");
-        telemetry.update();
-        delay(0.5);
-        goToPose(shootPos2, COMMON_THRESHOLD);
-        delay(0.5);*/
+        delay(2);
         robot.intake(0.5);
         robot.launch(1300, telemetry);
-        delay(3);
-        robot.windmill(1);
+        delay(5);
+        robot.windmill(-1);
         delay(7);
         robot.intake(0);
         robot.launch(0, telemetry);
         robot.windmill(0);
         delay(0.5);
-        goToPose(endPos1, COMMON_THRESHOLD);
+        goToPose(tipAndGoPos1, COMMON_THRESHOLD);
         delay(0.5);
-        goToPose(endPos2, COMMON_THRESHOLD);
-        delay(0.5);
-        //goToPose(endPos3, COMMON_THRESHOLD);
-
-        /*telemetry.addData("targetPos1", "");
-        telemetry.update();
-        delay(1);
-        goToPose(targetPos1, 5);
-        telemetry.addData("targetPos2", "");
-        telemetry.update();
-        delay(1);
-        goToPose(targetPos2, 5);
-        telemetry.addData("targetPos3", "");
-        telemetry.update();
-        delay(1);
-        goToPose(targetPos3, 5);
-        telemetry.addData("targetPos4", "");
-        telemetry.update();
-        delay(1);
-        goToPose(targetPos4, 5);
-        telemetry.addData("targetPos5", "");
-        telemetry.update();
-        delay(1);
-        goToPose(targetPos5, 5);
-        telemetry.addData("targetPos6", "");
-        telemetry.update();
-        delay(1);
-        goToPose(targetPos6, 5);*/
-
+        goToPose(tipAndGoPos2, COMMON_THRESHOLD);
 
         // Autonomous Finished
         telemetry.addData("Path", "Complete");

@@ -8,6 +8,8 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.Position;
+import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
 import org.firstinspires.ftc.vision.VisionPortal;
 import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
@@ -22,6 +24,11 @@ public class AprilTagWebcam {
     private AprilTagProcessor aprilTagProcessor;
 
     private VisionPortal visionPortal;
+
+    private Position cameraPosition = new Position(DistanceUnit.INCH,
+            0, 5.6, 15.5, 0);
+    private YawPitchRollAngles cameraOrientation = new YawPitchRollAngles(AngleUnit.DEGREES,
+            -180, -75, 0, 0);
 
     private List<AprilTagDetection> telemetryId = new ArrayList<>();
 
@@ -38,6 +45,7 @@ public class AprilTagWebcam {
                 .setDrawCubeProjection(true)
                 .setOutputUnits(DistanceUnit.CM, AngleUnit.DEGREES)
                 .setSuppressCalibrationWarnings(true)
+                .setCameraPose(cameraPosition, cameraOrientation)
                 .build();
 
         VisionPortal.Builder builder = new VisionPortal.Builder();
@@ -103,6 +111,7 @@ public class AprilTagWebcam {
             telemetry.addLine(String.format("XYZ %6.1f %6.1f %6.1f  (inch)", telemetryId.ftcPose.x, telemetryId.ftcPose.y, telemetryId.ftcPose.z));
             telemetry.addLine(String.format("PRY %6.1f %6.1f %6.1f  (deg)", telemetryId.ftcPose.pitch, telemetryId.ftcPose.roll, telemetryId.ftcPose.yaw));
             telemetry.addLine(String.format("RBE %6.1f %6.1f %6.1f  (inch, deg, deg)", telemetryId.ftcPose.range, telemetryId.ftcPose.bearing, telemetryId.ftcPose.elevation));
+            telemetry.addLine(String.format("Robot Pose XY %6.1f %6.1f (inch)", telemetryId.robotPose.getPosition().x, telemetryId.robotPose.getPosition().y));
         } else {
             telemetry.addLine("Nothing" + wantedName);
             return;

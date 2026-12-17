@@ -30,7 +30,8 @@ public class Util {
     public DcMotorEx backLeft;
     public DcMotorEx launcher;
     public DcMotor intake;
-    public CRServo windmillServo;
+    public CRServo leftWindmillServo;
+    public CRServo rightWindmillServo;
     public CRServo leftIntakeServo;
     public CRServo rightIntakeServo;
     public Limelight3A limelight;
@@ -81,7 +82,8 @@ public class Util {
     }
 
     public void windmill(double power) {
-        windmillServo.setPower(power);
+        leftWindmillServo.setPower(power);
+        rightWindmillServo.setPower(-power);
     }
 
 
@@ -109,7 +111,8 @@ public class Util {
     }
 
     public void initServos() {
-        windmillServo = hwMap.get(CRServo.class, "windmillServo");
+        leftWindmillServo = hwMap.get(CRServo.class, "leftWindmillServo");
+        rightWindmillServo = hwMap.get(CRServo.class, "rightWindmillServo");
         leftIntakeServo = hwMap.get(CRServo.class, "left_intake_servo");
         rightIntakeServo = hwMap.get(CRServo.class, "right_intake_servo");
     }
@@ -119,9 +122,9 @@ public class Util {
     }
 
     public void initCamera(Telemetry telemetry) {
-        limelight = hwMap.get(Limelight3A.class, "limelight");
-        limelight.start();
-        limelight.pipelineSwitch(0);
+        //limelight = hwMap.get(Limelight3A.class, "limelight");
+        //limelight.start();
+        //limelight.pipelineSwitch(0);
         webcam = new AprilTagWebcam();
         webcam.init(hwMap, telemetry);
     }
