@@ -11,6 +11,8 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 
+import java.util.ArrayList;
+
 
 @Autonomous(name = "Autonomous", group = "cheese")
 //@Disabled
@@ -18,11 +20,16 @@ public class MaristOdoPods extends LinearOpMode {
 
     /* Declare OpMode members. */
     Util robot = new Util();
+
+    ArrayList<Pose2D> path = new ArrayList<>();
+    ArrayList<Double> delayTimes = new ArrayList<>();
+
     private ElapsedTime runtime = new ElapsedTime();
 
     // Declare fields for Odometry Pod
     GoBildaPinpointDriver odo;
     double oldTime = 0;
+    double delayTime = 1;
 
     // Gains for P
     final double DESIRED_DISTANCE = 10.0;
@@ -84,39 +91,79 @@ public class MaristOdoPods extends LinearOpMode {
          */
         //odo.recalibrateIMU();
         odo.resetPosAndIMU();
+        while (opModeInInit()) {
+            telemetry.addData("X offset", odo.getPosition().getX(DistanceUnit.INCH));
+            telemetry.addData("Y offset", odo.getPosition().getY(DistanceUnit.INCH));
+            telemetry.addData("Device Version Number:", odo.getDeviceVersion());
+            telemetry.addData("Heading Scalar", odo.getYawScalar());
+            telemetry.addData("Device Status", odo.getDeviceStatus());
+            telemetry.addData("Device Heading", odo.getHeading(AngleUnit.DEGREES));
+            // Send telemetry message to signify robot waiting;
 
-        telemetry.addData("X offset", odo.getPosition().getX(DistanceUnit.MM));
-        telemetry.addData("Y offset", odo.getPosition().getY(DistanceUnit.MM));
-        telemetry.addData("Device Version Number:", odo.getDeviceVersion());
-        telemetry.addData("Heading Scalar", odo.getYawScalar());
-        telemetry.addData("Device Status", odo.getDeviceStatus());
-        telemetry.addData("Device Heading", odo.getHeading(AngleUnit.DEGREES));
-        // Send telemetry message to signify robot waiting;
-        telemetry.update();
+            if (gamepad1.a) {
+                Pose2D currentPos = new Pose2D(DistanceUnit.INCH, odo.getPosition().getX(DistanceUnit.INCH), odo.getPosition().getY(DistanceUnit.INCH), AngleUnit.DEGREES, odo.getHeading(AngleUnit.DEGREES));
+                path.add(currentPos);
+                delayTimes.add(delayTime);
+                delayTime = 1;
+                telemetry.addData("Pos Added", currentPos);
+            } else if (gamepad1.b) {
+                Pose2D shootPos = new Pose2D(DistanceUnit.INCH, 7420, 7420, AngleUnit.DEGREES, 7420);
+                path.add(shootPos);
+                delayTime = 1;
+                delayTimes.add(delayTime);
+                telemetry.addData("Shoot Pos Added", shootPos);
+            } else if (gamepad1.dpad_up) {
+                delayTime += 1;
+            } else if (gamepad1.dpad_down) {
+                delayTime -= 1;
+            } else if (gamepad1.x) {
+                int size = path.indexOf(path.size());
+                Pose2D lastPos = path.get(size);
+                if (lastPos.getX(DistanceUnit.INCH) == 7420) {
+                    path.remove(lastPos);
+                } else {
+                    path.remove(lastPos);
+                    delayTimes.remove(path.get(path.indexOf(path.size())));
+                }
+            }
 
+            telemetry.update();
+        }
         // Wait for the game to start (driver presses PLAY)
         waitForStart();
         resetRuntime();
 
+
+
         // Navigate to Points on the Field
         Pose2D tipAndGoPos1 = new Pose2D(DistanceUnit.INCH, -16, 0, AngleUnit.DEGREES, 0);
         Pose2D tipAndGoPos2 = new Pose2D(DistanceUnit.INCH, -16, 50, AngleUnit.DEGREES, 0);
-        telemetry.addData("startPos", "");
-        telemetry.update();
-        delay(2);
-        robot.intake(0.5);
-        robot.launch(1300, telemetry);
-        delay(5);
-        robot.windmill(-1);
-        delay(7);
-        robot.intake(0);
-        robot.launch(0, telemetry);
-        robot.windmill(0);
-        delay(0.5);
-        goToPose(tipAndGoPos1, COMMON_THRESHOLD);
-        delay(0.5);
-        goToPose(tipAndGoPos2, COMMON_THRESHOLD);
-
+        if (!path.isEmpty()) {
+            for (Pose2D pos :  path) {
+                if (pos.getX(DistanceUnit.INCH) == 7420) {
+                    shootPosition();
+                } else {
+                    goToPose(pos, COMMON_THRESHOLD);
+                }
+                delay(delayTimes.get(path.indexOf(pos)));
+            }
+        } else {
+            telemetry.addData("startPos",  "");
+            telemetry.update();
+            delay(2);
+            robot.intake(0.5);
+            robot.launch(1300, telemetry);
+            delay(5);
+            robot.windmill(-1);
+            delay(7);
+            robot.intake(0);
+            robot.launch(0, telemetry);
+            robot.windmill(0);
+            delay(0.5);
+            goToPose(tipAndGoPos1, COMMON_THRESHOLD);
+            delay(0.5);
+            goToPose(tipAndGoPos2, COMMON_THRESHOLD);
+        }
         // Autonomous Finished
         telemetry.addData("Path", "Complete");
         telemetry.update();
@@ -152,7 +199,7 @@ public class MaristOdoPods extends LinearOpMode {
 
         // TODO: Figure out Exit
         // For Now Using Threshold of distance
-        while(opModeIsActive() && getPoseDistance(currentPos, targetPos) > threshold) {
+        while (opModeIsActive() && getPoseDistance(currentPos, targetPos) > threshold) {
             odo.update();
 
             currentPos = odo.getPosition();
@@ -203,6 +250,12 @@ public class MaristOdoPods extends LinearOpMode {
 
         return distance;
 
+    }
+
+    public void shootPosition() {
+        robot.intake(0.5);
+        robot.launchWithWindmills(1300, telemetry);
+        delay(5);
     }
 
 
