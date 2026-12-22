@@ -91,32 +91,36 @@ public class MaristOdoPods extends LinearOpMode {
          */
         //odo.recalibrateIMU();
         odo.resetPosAndIMU();
-        while (opModeInInit()) {
-            telemetry.addData("X offset", odo.getPosition().getX(DistanceUnit.INCH));
-            telemetry.addData("Y offset", odo.getPosition().getY(DistanceUnit.INCH));
+        while (opModeInInit() && !isStarted()) {
+            odo.update();
+            double odoX = odo.getPosition().getX(DistanceUnit.INCH);
+            double odoY = odo.getPosition().getY(DistanceUnit.INCH);
+            double odoHeading = odo.getHeading(AngleUnit.DEGREES);
+            telemetry.addData("X offset", odoX);
+            telemetry.addData("Y offset", odoY);
             telemetry.addData("Device Version Number:", odo.getDeviceVersion());
             telemetry.addData("Heading Scalar", odo.getYawScalar());
             telemetry.addData("Device Status", odo.getDeviceStatus());
-            telemetry.addData("Device Heading", odo.getHeading(AngleUnit.DEGREES));
+            telemetry.addData("Device Heading", odoHeading);
             // Send telemetry message to signify robot waiting;
 
-            if (gamepad1.a) {
-                Pose2D currentPos = new Pose2D(DistanceUnit.INCH, odo.getPosition().getX(DistanceUnit.INCH), odo.getPosition().getY(DistanceUnit.INCH), AngleUnit.DEGREES, odo.getHeading(AngleUnit.DEGREES));
+            if (gamepad1.aWasPressed()) {
+                Pose2D currentPos = new Pose2D(DistanceUnit.INCH, odoX, odoY, AngleUnit.DEGREES, odoHeading);
                 path.add(currentPos);
                 delayTimes.add(delayTime);
                 delayTime = 1;
                 telemetry.addData("Pos Added", currentPos);
-            } else if (gamepad1.b) {
+            } else if (gamepad1.bWasPressed()) {
                 Pose2D shootPos = new Pose2D(DistanceUnit.INCH, 7420, 7420, AngleUnit.DEGREES, 7420);
                 path.add(shootPos);
                 delayTime = 1;
                 delayTimes.add(delayTime);
                 telemetry.addData("Shoot Pos Added", shootPos);
-            } else if (gamepad1.dpad_up) {
+            } else if (gamepad1.dpadUpWasPressed()) {
                 delayTime += 1;
-            } else if (gamepad1.dpad_down) {
+            } else if (gamepad1.dpadDownWasPressed()) {
                 delayTime -= 1;
-            } else if (gamepad1.x) {
+            } else if (gamepad1.xWasPressed()) {
                 int size = path.indexOf(path.size());
                 Pose2D lastPos = path.get(size);
                 if (lastPos.getX(DistanceUnit.INCH) == 7420) {
@@ -126,26 +130,25 @@ public class MaristOdoPods extends LinearOpMode {
                     delayTimes.remove(path.get(path.indexOf(path.size())));
                 }
             }
-
             telemetry.update();
         }
         // Wait for the game to start (driver presses PLAY)
         waitForStart();
         resetRuntime();
 
-
+        telemetry.update();
 
         // Navigate to Points on the Field
         Pose2D tipAndGoPos1 = new Pose2D(DistanceUnit.INCH, -16, 0, AngleUnit.DEGREES, 0);
         Pose2D tipAndGoPos2 = new Pose2D(DistanceUnit.INCH, -16, 50, AngleUnit.DEGREES, 0);
         if (!path.isEmpty()) {
-            for (Pose2D pos :  path) {
+            for (Pose2D pos : path) {
                 if (pos.getX(DistanceUnit.INCH) == 7420) {
                     shootPosition();
                 } else {
                     goToPose(pos, COMMON_THRESHOLD);
                 }
-                delay(delayTimes.get(path.indexOf(pos)));
+                delay(delayTimes.get(path.indexOf(pos)).intValue());
             }
         } else {
             telemetry.addData("startPos",  "");
@@ -170,13 +173,9 @@ public class MaristOdoPods extends LinearOpMode {
         //sleep(1000);
     }
     // Sample Delay Code
-    // t is in seconds
-    public void delay(double t) { // Imitates the Arduino delay function
-        runtime.reset();
-        while (opModeIsActive() && (runtime.seconds() < t)) {
-            //telemetry.addData("Path", "Leg 1: %2.5f S Elapsed", runtime.seconds());
-            //telemetry.update();
-        }
+    public void delay(double seconds) { // Imitates the Arduino delay function
+        long ms = (long) (seconds * 1000);
+        sleep(ms);
     }
 
     // Method to go to a Pose2D Point
@@ -254,8 +253,10 @@ public class MaristOdoPods extends LinearOpMode {
 
     public void shootPosition() {
         robot.intake(0.5);
-        robot.launchWithWindmills(1300, telemetry);
+        robot.launchWithWindmills(1300, 1, telemetry);
         delay(5);
+        robot.intake(0);
+        robot.launchWithWindmills(0, 0, telemetry);
     }
 
 

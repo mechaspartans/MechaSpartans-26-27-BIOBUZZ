@@ -75,11 +75,11 @@ public class Util {
         telemetry.addData("Launcher", launcher.getVelocity());
     }
 
-    public void launchWithWindmills(double velocity, Telemetry telemetry) {
+    public void launchWithWindmills(double velocity, double servoPower, Telemetry telemetry) {
         launch(velocity, telemetry);
         if (launcher.getVelocity() > velocity - 50) {
-            leftWindmillServo.setPower(-1);
-            rightWindmillServo.setPower(1);
+            leftWindmillServo.setPower(-servoPower);
+            rightWindmillServo.setPower(servoPower);
         }
     }
 
