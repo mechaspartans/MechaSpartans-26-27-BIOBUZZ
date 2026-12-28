@@ -8,6 +8,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 
 @com.qualcomm.robotcore.eventloop.opmode.TeleOp
 public class TeleOp extends OpMode {
@@ -69,6 +70,13 @@ public class TeleOp extends OpMode {
             wantedCluster = "RED SCORING";
         }
         util.drive(y1, x1, x2);
+        double totalPower=util.frontRight.getCurrent(CurrentUnit.AMPS)+
+                util.backRight.getCurrent(CurrentUnit.AMPS)+
+                util.frontLeft.getCurrent(CurrentUnit.AMPS)+
+                util.backLeft.getCurrent(CurrentUnit.AMPS)+
+                util.launcher.getCurrent(CurrentUnit.AMPS);
+        if(totalPower >20) util.LED.setPosition(0.39); else
+            util.LED.setPosition(0.72);
         telemetry.addData("current wanted cluster", wantedCluster);
         util.webcam.update();
         util.webcam.displayDetectionTelemetry(wantedCluster, 0);

@@ -32,6 +32,8 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
+
 import javax.lang.model.element.VariableElement;
 
 /*
@@ -54,6 +56,7 @@ import javax.lang.model.element.VariableElement;
 public class BioBuzzStarterbotTeleopMecanum extends OpMode {
 
     // Declare OpMode members.
+    private Util util;
     private DcMotor leftFrontDrive = null;
     private DcMotor leftBackDrive = null;
     private DcMotor rightFrontDrive = null;
@@ -98,6 +101,8 @@ public class BioBuzzStarterbotTeleopMecanum extends OpMode {
      */
     @Override
     public void init() {
+        util = new Util();
+        util.init(hardwareMap, telemetry);
 
         /*
          * Initialize the hardware variables. Note that the strings used here as parameters
@@ -273,6 +278,13 @@ public class BioBuzzStarterbotTeleopMecanum extends OpMode {
         rightFrontDrive.setPower(rightFrontPower);
         leftBackDrive.setPower(leftBackPower);
         rightBackDrive.setPower(rightBackPower);
+        double totalPower=util.frontRight.getCurrent(CurrentUnit.AMPS)+
+                util.backRight.getCurrent(CurrentUnit.AMPS)+
+                util.frontLeft.getCurrent(CurrentUnit.AMPS)+
+                util.backLeft.getCurrent(CurrentUnit.AMPS)+
+                util.launcher.getCurrent(CurrentUnit.AMPS);
+        if(totalPower >20) util.LED.setPosition(0.39); else
+            util.LED.setPosition(0.72);
     }
 
     void launch() {

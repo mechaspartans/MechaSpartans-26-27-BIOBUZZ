@@ -9,6 +9,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 
@@ -34,6 +35,7 @@ public class Util {
     public CRServo rightWindmillServo;
     public CRServo leftIntakeServo;
     public CRServo rightIntakeServo;
+    public Servo LED;
     public Limelight3A limelight;
     public AprilTagWebcam webcam;
     public GoBildaPinpointDriver pinpoint;
@@ -115,6 +117,8 @@ public class Util {
         rightWindmillServo = hwMap.get(CRServo.class, "rightWindmillServo");
         leftIntakeServo = hwMap.get(CRServo.class, "left_intake_servo");
         rightIntakeServo = hwMap.get(CRServo.class, "right_intake_servo");
+        LED=hwMap.get(Servo.class,"LED");
+        LED.setPosition(0.72);
     }
 
     public void initSensors() {
