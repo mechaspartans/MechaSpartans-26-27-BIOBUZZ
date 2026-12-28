@@ -121,8 +121,7 @@ public class MaristOdoPods extends LinearOpMode {
             } else if (gamepad1.dpadDownWasPressed()) {
                 delayTime -= 1;
             } else if (gamepad1.xWasPressed()) {
-                int size = path.indexOf(path.size());
-                Pose2D lastPos = path.get(size);
+                Pose2D lastPos = path.get(path.size() - 1);
                 if (lastPos.getX(DistanceUnit.INCH) == 7420) {
                     path.remove(lastPos);
                 } else {

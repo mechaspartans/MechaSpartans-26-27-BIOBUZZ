@@ -80,6 +80,9 @@ public class Util {
         if (launcher.getVelocity() > velocity - 50) {
             leftWindmillServo.setPower(-servoPower);
             rightWindmillServo.setPower(servoPower);
+        } else if (servoPower == 0) {
+            leftWindmillServo.setPower(-servoPower);
+            rightWindmillServo.setPower(servoPower);
         }
     }
 
