@@ -278,13 +278,7 @@ public class BioBuzzStarterbotTeleopMecanum extends OpMode {
         rightFrontDrive.setPower(rightFrontPower);
         leftBackDrive.setPower(leftBackPower);
         rightBackDrive.setPower(rightBackPower);
-        double totalPower=util.frontRight.getCurrent(CurrentUnit.AMPS)+
-                util.backRight.getCurrent(CurrentUnit.AMPS)+
-                util.frontLeft.getCurrent(CurrentUnit.AMPS)+
-                util.backLeft.getCurrent(CurrentUnit.AMPS)+
-                util.launcher.getCurrent(CurrentUnit.AMPS);
-        if(totalPower >20) util.LED.setPosition(0.39); else
-            util.LED.setPosition(0.72);
+        util.pinUpdate(telemetry);
     }
 
     void launch() {

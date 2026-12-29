@@ -16,6 +16,7 @@ import com.qualcomm.robotcore.util.Range;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.teamcode.mechanisms.AprilTagWebcam;
 
@@ -36,6 +37,8 @@ public class Util {
     public CRServo leftIntakeServo;
     public CRServo rightIntakeServo;
     public Servo LED;
+    long pinStart = 0,releaseAt = 0;
+    double pinX = 0, pinY = 0;
     public Limelight3A limelight;
     public AprilTagWebcam webcam;
     public GoBildaPinpointDriver pinpoint;
@@ -120,7 +123,37 @@ public class Util {
         LED=hwMap.get(Servo.class,"LED");
         LED.setPosition(0.72);
     }
+    public void pinUpdate(Telemetry telemetry) {
+        double totalPower = frontRight.getCurrent(CurrentUnit.AMPS) +
+                backRight.getCurrent(CurrentUnit.AMPS) +
+                frontLeft.getCurrent(CurrentUnit.AMPS) +
+                backLeft.getCurrent(CurrentUnit.AMPS);
+        pinpoint.update();
+        double X = pinpoint.getPosition().getX(DistanceUnit.INCH);
+        double Y = pinpoint.getPosition().getY(DistanceUnit.INCH);
+        double speed = Math.hypot(pinpoint.getVelX(DistanceUnit.INCH), pinpoint.getVelY(DistanceUnit.INCH));
+        long now = System.currentTimeMillis();
+        telemetry.addData("pinamps","%.1f",totalPower);
+        telemetry.addData("pin speed","%.2f",speed);
+        telemetry.addData("pin timer","%.2f",pinStart>0 ?(now - pinStart)/1000.0:0);
+        if ((totalPower > 10||pinStart > 0)&& speed < 2) {
+            if (pinStart == 0) {
+                pinStart = now;
+                pinX = X;
+                pinY = Y;
+            }
+            releaseAt = 0;
+            LED.setPosition(now - pinStart>2500 ? 0.28 : 0.39); //Red:Yellow
+        } else if (pinStart>0){
+            if(releaseAt == 0) releaseAt = now;
+            if (Math.hypot(X - pinX, Y - pinY)>= 24 && now - releaseAt>= 3000) {
+                pinStart = 0;
+                releaseAt = 0;
+                LED.setPosition(0.72); //Purple
+            }
+        }
 
+    }
     public void initSensors() {
 
     }
