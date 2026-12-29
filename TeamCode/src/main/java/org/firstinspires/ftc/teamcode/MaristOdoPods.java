@@ -14,7 +14,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import java.util.ArrayList;
 
 
-@Autonomous(name = "Autonomous", group = "cheese")
+@Autonomous(name = "Autonomous")
 //@Disabled
 public class MaristOdoPods extends LinearOpMode {
 
