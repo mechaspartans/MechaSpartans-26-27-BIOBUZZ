@@ -283,7 +283,7 @@ public class BioBuzzStarterbotTeleopMecanum extends OpMode {
                 util.frontLeft.getCurrent(CurrentUnit.AMPS)+
                 util.backLeft.getCurrent(CurrentUnit.AMPS)+
                 util.launcher.getCurrent(CurrentUnit.AMPS);
-        if(totalPower >20) util.LED.setPosition(0.39); else
+        if(totalPower >17) util.LED.setPosition(0.39); else
             util.LED.setPosition(0.72);
     }
 

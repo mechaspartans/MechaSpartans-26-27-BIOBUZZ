@@ -261,7 +261,7 @@ public class Util {
 
     }
 
-    /* void launch (){
+    /* void launch ()
     if (gamepad1.right_bumper) {
       launcher.setVelocity(LAUNCHER_TARGET_VELOCITY);
       telemetry.addData("Launcher", launcher.getVelocity());
