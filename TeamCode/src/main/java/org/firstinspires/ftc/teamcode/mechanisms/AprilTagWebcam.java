@@ -8,6 +8,7 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 import org.firstinspires.ftc.robotcore.external.navigation.Position;
 import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
 import org.firstinspires.ftc.vision.VisionPortal;
@@ -26,9 +27,9 @@ public class AprilTagWebcam {
     private VisionPortal visionPortal;
 
     private Position cameraPosition = new Position(DistanceUnit.INCH,
-            0, 5.6, 15.5, 0);
+            0, -5.6, 15.5, 0);
     private YawPitchRollAngles cameraOrientation = new YawPitchRollAngles(AngleUnit.DEGREES,
-            -180, -75, 0, 0);
+            -180, -70, 0, 0);
 
     private List<AprilTagDetection> telemetryId = new ArrayList<>();
 
@@ -87,6 +88,27 @@ public class AprilTagWebcam {
             }
         }
         return null;
+    }
+
+    public Pose3D getRobotPose(String wantedName) {
+
+        AprilTagClusterDetection cameraInfo = getTagBySpecificClusterName(wantedName);
+
+        if (cameraInfo == null) { return null; }
+
+        double pitch = cameraInfo.ftcPose.pitch;
+
+        double hypT = 14.347;
+        double xT = hypT * Math.cos(pitch);
+        double zT = hypT * Math.sin(pitch);
+        double centerOfRotationHeight = 44.125;
+        double heightOffGround = zT + centerOfRotationHeight;
+
+        Position aprilTagPos = new Position(DistanceUnit.INCH, xT, 0, heightOffGround, 0);
+        YawPitchRollAngles aprilTagAngles = new YawPitchRollAngles(AngleUnit.DEGREES, cameraInfo.ftcPose.yaw, pitch, cameraInfo.ftcPose.roll, 0);
+
+        return new Pose3D(aprilTagPos, aprilTagAngles);
+
     }
 
     public void displayDetectionTelemetry(String wantedName, int wantedId) {

@@ -19,7 +19,8 @@ public class AprilTagWebcamExample extends OpMode {
     @Override
     public void loop() {
         aprilTagWebcam.update();
-        aprilTagWebcam.displayDetectionTelemetry("RED AUDIENCE", 0);
+        //aprilTagWebcam.displayDetectionTelemetry("RED AUDIENCE", 0);
+        telemetry.addData("RED AUDIENCE", aprilTagWebcam.getRobotPose("RED AUDIENCE"));
     }
 
 }
